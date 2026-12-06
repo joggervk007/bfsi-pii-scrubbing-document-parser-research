@@ -1,0 +1,5 @@
+google-cloud-documentai>=3.17,<4
+PyMuPDF
+Pillow
+Faker
+openpyxl

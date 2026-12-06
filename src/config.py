@@ -1,0 +1,6 @@
+ALLOWED_FILE_TYPES={"jpg","jpeg","png","bmp","pdf","tiff","tif","gif"}
+MAX_FILE_SIZE=6
+MAX_PAGES=10
+MIN_CONFIDENCE=0.6
+MAX_ENTITY_LEN = 80
+MIN_ENTITY_LEN = 3

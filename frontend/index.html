@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document Scrubbing Tool Updated</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: "#0078d4",
+            ink: "#0f172a",
+            muted: "#475569",
+            line: "#dbe4f0",
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/scrubber/ui/css/styles.css" />
+</head>
+
+<body class="bg-slate-50 text-slate-900">
+  <div class="app-shell min-h-screen px-4 py-8 md:px-8 md:py-10">
+    <div class="mx-auto max-w-8xl">
+      <header class="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <img src="/scrubber/ui/assets/28.svg" alt="" style="height:50px;" class="mb-2" />
+          <h1 class="text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl">
+            Document Scrubbing Tool Updated
+          </h1>
+          <!-- <p class="mt-3 max-w-2xl text-base text-slate-600 md:text-lg">
+            Upload a supported document, review the original file, and open the scrubbed output from one workspace.
+          </p> -->
+        </div>
+        <!-- <div class="status-chip self-start md:self-auto">
+          Internal Processing Workspace
+        </div> -->
+      </header>
+
+      <div class="grid gap-6 lg:grid-cols-[320px,1fr]">
+        <aside class="panel p-6 md:p-7">
+          <h2 class="section-title">Document scrubbing</h2>
+          <p class="mt-3 text-sm leading-6 text-slate-600">Secure, accurate scrubbing of personal and sensitive information. Upload one file to receive a scrubbed, review-ready output.</p>
+
+          <div class="mt-6 space-y-4">
+            <div>
+              <p class="section-label">Privacy</p>
+              <p class="mt-1 text-sm text-slate-700">Processed temporarily; not retained after your session.</p>
+            </div>
+
+            <div>
+              <p class="section-label">Accepted</p>
+              <p class="mt-1 text-sm text-slate-700">PDF, JPG, JPEG, PNG, BMP, TIFF, GIF</p>
+            </div>
+
+            <div>
+              <p class="section-label">Quick tip</p>
+              <p class="mt-1 text-sm text-slate-700">High-resolution, high-contrast scans improve detection accuracy.</p>
+            </div>
+          </div>
+        </aside>
+
+        <main class="panel p-6 md:p-8">
+          <div class="flex flex-col gap-6 border-b border-slate-200 pb-6 md:flex-row md:items-start md:justify-between">
+            <div>
+              <h2 class="section-title">Upload document</h2>
+              <p class="mt-2 text-sm text-slate-600">
+                Select a file and start the scrubbing process.
+              </p>
+            </div>
+            <div id="statusBar" class="inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
+              <div class="flex items-center gap-3">
+                <span id="statusDot" class="w-3 h-3 rounded-full bg-emerald-500 ring-1 ring-emerald-100" aria-hidden="true"></span>
+                <span class="font-medium text-slate-900">Status</span>
+              </div>
+              <span id="statusText" class="text-slate-700">Ready for upload</span>
+            </div>
+          </div>
+
+          <form id="uploadForm" class="mt-6 space-y-6">
+            <div class="grid gap-6 xl:grid-cols-[1fr,auto] xl:items-end">
+              <div style="display: flex; gap: 8px; flex-direction: column;">
+                <label for="fileInput" class="section-label">Choose a file</label>
+                <div class="mb-10 rounded-2xl border border-slate-300 bg-white p-4 h-[15vh] shadow-sm">
+                  <input
+                    type="file"
+                    id="fileInput"
+                    accept=".pdf,.jpg,.jpeg,.png,.bmp,.tiff,.tif,.gif"
+                    class="file-input block w-full text-sm text-slate-700"
+                  />
+                  <p id="selectedFileName" class="mt-3 text-sm text-slate-500">No file selected</p>
+                </div>
+                <div class="flex flex-col gap-3 md:flex-row xl:flex-col">
+                <button type="submit" class="primary-button min-w-44">
+                  Scrub Document
+                </button>
+                <!-- <button type="button" id="btnOriginal" class="secondary-button min-w-44" disabled>
+                  View Original
+                </button> -->
+                <!-- <button type="button" id="btnScrubbed" class="secondary-button min-w-44" disabled>
+                  View Scrubbed
+                </button> -->
+              </div>
+              </div>
+
+              
+            </div>
+          </form>
+
+          <div id="loading" class="hidden mt-6 rounded-2xl border border-blue-100 bg-blue-50 px-5 py-4">
+            <div class="flex items-center gap-3">
+              <div class="loading-spinner"></div>
+              <div>
+                <p class="text-sm font-medium text-slate-900">Processing document</p>
+                <p class="text-sm text-slate-600">Please wait while the document is analyzed and scrubbed.</p>
+              </div>
+            </div>
+          </div>
+
+        </main>
+      </div>
+
+      <section id="outputPanel" class="out panel hidden mt-6 p-6 md:p-8">
+        <div id="pdfViewersContainer" class="hidden space-y-8">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+            <div>
+              <h2 class="section-title">Review output</h2>
+              <!-- <p class="mt-1 text-sm text-slate-600">Open the original file and the scrubbed result below.</p> -->
+            </div>
+          </div>
+
+          <div class="flex justify-center gap-10">
+            <div id="originalViewerContainer" class="hidden">
+              <div class="review-title"><h3 class="viewer-title">Original document</h3>
+              <button type="button" id="btnOriginal" class="secondary-button min-w-44">
+                  Open Doc..
+                </button></div>
+              <div class="viewer-frame overflow-hidden">
+                <iframe id="originalViewer" class="w-[40vw] h-[95vh] bg-white" src=""></iframe>
+              </div>
+            </div>
+
+            <div id="originalImageContainer" class="hidden">
+              <div class="review-title">
+                <h3 class="viewer-title">Original document</h3>
+              <button type="button" id="btnOriginal" class="secondary-button min-w-44">
+                 Open Doc..
+                </button>
+              </div>
+              <div class="viewer-frame h-[80vh] overflow-auto bg-slate-50 p-4">
+                <img id="originalImage" class="w-full object-contain" />
+              </div>
+            </div>
+
+            <div id="scrubbedViewerContainer" class="hidden">
+              <div class="review-title"><h3 class="viewer-title">Scrubbed document</h3>
+              <button type="button" disabled id="btnScrubbed" class="secondary-button min-w-44" >
+                 Open Doc..
+                </button></div>
+              <div class="viewer-frame overflow-hidden">
+                <iframe id="scrubbedViewer" class="w-[40vw] h-[95vh] bg-white" src=""></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="devPanel" class="mt-8 border-t border-slate-200 pt-6">
+          <button id="toggleJsonBtn" class="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900">
+            <span id="chevron" class="transform transition-transform">▶</span>
+            Show developer response (JSON)
+          </button>
+
+          <div id="output" class="hidden mt-4 w-full">
+            <pre id="jsonBox" class="code-panel max-h-96 w-full overflow-x-auto rounded-2xl p-5 text-xs"></pre>
+          </div>
+        </div>
+      </section>
+
+      <div id="previewModal" class="preview-modal hidden" aria-hidden="true">
+        <div id="previewBackdrop" class="preview-backdrop">
+          <div class="preview-shell" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+            <div class="preview-header">
+              <div>
+                <p class="section-label">Document preview</p>
+                <h3 id="previewTitle" class="preview-heading">Preview</h3>
+              </div>
+              <button type="button" id="closePreviewBtn" class="preview-close-button" aria-label="Close preview">
+                Close
+              </button>
+            </div>
+
+            <div class="preview-surface">
+              <iframe id="previewFrame" class="preview-frame hidden" src=""></iframe>
+              <div id="previewImageWrap" class="preview-image-wrap hidden">
+                <img id="previewImage" class="preview-image" src="" alt="Document preview" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/scrubber/ui/js/app.js"></script>
+</body>
+</html>
